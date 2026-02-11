@@ -24,5 +24,5 @@ void loop() {
     }
     
   }  
-  delay(4000);
+  delay(5000);
 }
