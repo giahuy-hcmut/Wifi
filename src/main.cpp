@@ -1,28 +1,44 @@
 #include <Arduino.h>
-#include <WiFi.h>
+#include <LiquidCrystal_I2C.h>
 
-const char* ssid     = "TanHuy_EXT";
-const char* password = "09132326";
+int lcdColumns = 16;
+int lcdRows = 2;
 
-void initWiFi() {
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(ssid,password );
-  Serial.print("Connecting to WiFi ..");
-  while (WiFi.status() != WL_CONNECTED)
-  {
-    Serial.print('.');
-    delay(1000);
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows);
+
+String messageToScroll = "Dien tu nhung Tiot Smart";
+
+void scrollText(int row, String message, int delayTime, int lcdColumns) {
+  for (int i=0; i < lcdColumns; i++) {
+    message = " " + message;  
+  } 
+  message = message + " "; 
+  for (int pos = 0; pos < message.length(); pos++) {
+    lcd.setCursor(0, row);
+    lcd.print(message.substring(pos, pos + lcdColumns));
+    delay(delayTime);
   }
-  Serial.print(WiFi.localIP());
 }
 
-void setup(){
-  Serial.begin(9600);
-  initWiFi();
-  Serial.print("RRSI: ");
-  Serial.println(WiFi.RSSI());
+void setup()
+{
+    // initialize LCD
+    lcd.init();
+    // turn on LCD backlight
+    lcd.backlight();
 }
 
-void loop() {
+void loop()
+{
+    lcd.setCursor(0, 0);
+    lcd.print("Xin chao");
+    delay(1000);
+    lcd.clear();
 
+    lcd.setCursor(0, 1);
+    lcd.print("Xin chao");
+    delay(1000);
+    lcd.clear();
+
+    scrollText(1, messageToScroll, 500, lcdColumns);
 }
