@@ -6,7 +6,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
 
-  Serial.println("Set up done");
+  Serial.println("Da xong");
   delay(2000);
 }
 
