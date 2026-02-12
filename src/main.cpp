@@ -1,44 +1,45 @@
 #include <Arduino.h>
-#include <LiquidCrystal_I2C.h>
 
-int lcdColumns = 16;
-int lcdRows = 2;
+const int trigPin = 5;
+const int echoPin = 18;
 
-LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows);
+// define sound speed in cm/uS
+#define SOUND_SPEED 0.034
+#define CM_TO_INCH 0.393701
 
-String messageToScroll = "Dien tu nhung Tiot Smart";
+long duration;
+float distanceCm;
+float distanceInch;
 
-void scrollText(int row, String message, int delayTime, int lcdColumns) {
-  for (int i=0; i < lcdColumns; i++) {
-    message = " " + message;  
-  } 
-  message = message + " "; 
-  for (int pos = 0; pos < message.length(); pos++) {
-    lcd.setCursor(0, row);
-    lcd.print(message.substring(pos, pos + lcdColumns));
-    delay(delayTime);
-  }
+void setup() {
+  Serial.begin(9600); // Starts the serial communication
+  pinMode(trigPin, OUTPUT); // Sets the trigPin as an Output
+  pinMode(echoPin, INPUT); // Sets the echoPin as an Input
 }
 
-void setup()
-{
-    // initialize LCD
-    lcd.init();
-    // turn on LCD backlight
-    lcd.backlight();
-}
+void loop() {
+  // Clears the trigPin
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  // Sets the trigPin on HIGH state for 10 micro seconds
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
 
-void loop()
-{
-    lcd.setCursor(0, 0);
-    lcd.print("Xin chao");
-    delay(1000);
-    lcd.clear();
+  // Reads the echoPin, returns the sound wave travel time in microseconds
+  duration = pulseIn(echoPin, HIGH);
 
-    lcd.setCursor(0, 1);
-    lcd.print("Xin chao");
-    delay(1000);
-    lcd.clear();
+  // Calculate the distance
+  distanceCm = duration * SOUND_SPEED / 2;
 
-    scrollText(1, messageToScroll, 500, lcdColumns);
+  // Convert to inches
+  distanceInch = distanceCm * CM_TO_INCH;
+
+  // Prints the distance in the Serial Monitor
+  Serial.print("Distance (cm): ");
+  Serial.println(distanceCm);
+  Serial.print("Distance (inch): ");
+  Serial.println(distanceInch);
+
+  delay(1000);
 }
